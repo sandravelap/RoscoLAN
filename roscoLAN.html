@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosco Pasapalabra - Redes LAN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        
+        .rosco-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            margin: 0 auto;
+        }
+        
+        .letter-btn {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #2196F3;
+            color: white;
+            border: 3px solid #1976D2;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .letter-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .letter-btn.correct {
+            background: #4CAF50;
+            border-color: #388E3C;
+        }
+        
+        .letter-btn.incorrect {
+            background: #f44336;
+            border-color: #d32f2f;
+        }
+        
+        .letter-btn.active {
+            box-shadow: 0 0 20px #FFD700;
+            border-color: #FFD700;
+        }
+        
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .timer {
+            background: #ff5722;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .clue-box {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 120px;
+        }
+        
+        .clue-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .clue-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        input[type="text"] {
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 100%;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .solution {
+            color: #f44336;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-check {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-pass {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-start {
+            background: #667eea;
+            color: white;
+            grid-column: 1 / -1;
+            font-size: 1.3em;
+        }
+        
+        .score {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+        }
+        
+        .game-over-content h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .game-over-content p {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .rosco-container {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .letter-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Rosco Pasapalabra - Redes LAN</h1>
+        
+        <div class="game-area">
+            <div class="rosco-container" id="rosco"></div>
+            
+            <div class="info-panel">
+                <div class="timer" id="timer">5:00</div>
+                
+                <div class="score" id="score">Aciertos: 0 / 27</div>
+                
+                <div class="clue-box">
+                    <h3>Pista:</h3>
+                    <div class="clue-text" id="clue">Pulsa "Jugar" para comenzar</div>
+                    <div class="solution" id="solution"></div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" id="answer" placeholder="Escribe tu respuesta..." disabled>
+                    
+                    <div class="buttons">
+                        <button class="btn-check" id="btnCheck" disabled>Comprobar</button>
+                        <button class="btn-pass" id="btnPass" disabled>Pasapalabra</button>
+                        <button class="btn-start" id="btnStart">Jugar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>¡Tiempo agotado!</h2>
+            <p id="finalScore"></p>
+            <button class="btn-start" onclick="location.reload()">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { letter: 'A', clue: 'Contiene la letra A. Dirección física única asignada a cada tarjeta de red.', answer: 'MAC' },
+            { letter: 'B', clue: 'Contiene la letra B. Unidad básica de información en sistemas digitales, puede ser 0 o 1.', answer: 'BIT' },
+            { letter: 'C', clue: 'Empieza por C. Tipo de medio que permite transmitir información en forma de señales eléctricas.', answer: 'CABLEADO' },
+            { letter: 'D', clue: 'Empieza por D. Protocolo para obtener automáticamente una dirección IP.', answer: 'DHCP' },
+            { letter: 'E', clue: 'Empieza por E. Protocolo de red que define el estándar para redes LAN con cables.', answer: 'ETHERNET' },
+            { letter: 'F', clue: 'Empieza por F. Dispositivo de seguridad que controla el tráfico de red entrante y saliente.', answer: 'FIREWALL' },
+            { letter: 'G', clue: 'Empieza por G. Dispositivo que conecta diferentes redes y determina el mejor camino para los datos.', answer: 'GATEWAY' },
+            { letter: 'H', clue: 'Empieza por H. Dispositivo de red que conecta múltiples equipos en una LAN distribuyendo datos a todos los puertos.', answer: 'HUB' },
+            { letter: 'I', clue: 'Empieza por I. Protocolo de Internet que se encarga del direccionamiento y enrutamiento de paquetes.', answer: 'IP' },
+            { letter: 'J', clue: 'Contiene la letra J. Conector estándar utilizado en cables de red Ethernet.', answer: 'RJ45' },
+            { letter: 'K', clue: 'Contiene la letra K. Unidad de medida equivalente a 1024 bytes.', answer: 'KILOBYTE' },
+            { letter: 'L', clue: 'Empieza por L. Red de área local que conecta dispositivos en un área geográfica limitada.', answer: 'LAN' },
+            { letter: 'M', clue: 'Empieza por M. Dirección de red que delimita el número de bits que designan la red y el número de bits que cambian para cada equipo de la red.', answer: 'MASCARA' },
+            { letter: 'N', clue: 'Contiene la letra N. Servicio que traduce nombres de dominio a direcciones IP.', answer: 'DNS' },
+            { letter: 'Ñ', clue: 'Contiene la letra Ñ. Lo que aumenta el uso de Jumbo Frames con respecto a una trama Ethernet estándar.', answer: 'TAMAÑO' },
+            { letter: 'O', clue: 'Empieza por O. Modelo de referencia de siete capas para redes de comunicación.', answer: 'OSI' },
+            { letter: 'P', clue: 'Empieza por P. Número que identifica un servicio o aplicación específica en una conexión de red.', answer: 'PUERTO' },
+            { letter: 'Q', clue: 'Contiene la letra Q. Unidad de información en la que se dividen los datos para ser enviados a través de internet.', answer: 'PAQUETE' },
+            { letter: 'R', clue: 'Empieza por R. Dispositivo inteligente que permite interconectar diferentes redes.', answer: 'ROUTER' },
+            { letter: 'S', clue: 'Empieza por S. Dispositivo de red inteligente que conecta múltiples dispositivos y gestiona el tráfico eficientemente.', answer: 'SWITCH' },
+            { letter: 'T', clue: 'Empieza por T. Protocolo de control de transmisión orientado a conexión que garantiza la entrega de datos.', answer: 'TCP' },
+            { letter: 'U', clue: 'Empieza por U. Protocolo de datagrama de usuario, rápido pero sin garantía de entrega.', answer: 'UDP' },
+            { letter: 'V', clue: 'Empieza por V. Red privada virtual que permite conexiones seguras a través de Internet.', answer: 'VPN' },
+            { letter: 'W', clue: 'Empieza por W. Red inalámbrica de área local que usa ondas de radio.', answer: 'WIFI' },
+            { letter: 'X', clue: 'Contiene la letra X. Tipo de cable utilizado en redes Ethernet antiguas con conductor central y malla metálica.', answer: 'COAXIAL' },
+            { letter: 'Y', clue: 'Contiene la letra Y. Servidor intermediario que actúa como punto de acceso entre los clientes y otros servidores, mejorando la seguridad y el rendimiento.', answer: 'PROXY' },
+            { letter: 'Z', clue: 'Contiene la letra Z. Lo que se hace con el tráfico de red que permite detectar problemas o amenazas.', answer: 'ANALIZAR' }
+        ];
+
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let timeLeft = 300;
+        let timerInterval;
+        let gameStarted = false;
+        let answered = [];
+
+        const roscoContainer = document.getElementById('rosco');
+        const timerDisplay = document.getElementById('timer');
+        const clueDisplay = document.getElementById('clue');
+        const solutionDisplay = document.getElementById('solution');
+        const scoreDisplay = document.getElementById('score');
+        const answerInput = document.getElementById('answer');
+        const btnCheck = document.getElementById('btnCheck');
+        const btnPass = document.getElementById('btnPass');
+        const btnStart = document.getElementById('btnStart');
+        const gameOver = document.getElementById('gameOver');
+        const finalScore = document.getElementById('finalScore');
+
+        function createRosco() {
+            const letters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+            const radius = 180;
+            const centerX = 225;
+            const centerY = 225;
+
+            letters.forEach((letter, index) => {
+                const angle = (index * 360 / letters.length - 90) * Math.PI / 180;
+                const x = centerX + radius * Math.cos(angle) - 25;
+                const y = centerY + radius * Math.sin(angle) - 25;
+
+                const btn = document.createElement('div');
+                btn.className = 'letter-btn';
+                btn.textContent = letter;
+                btn.style.left = x + 'px';
+                btn.style.top = y + 'px';
+                btn.dataset.index = index;
+
+                roscoContainer.appendChild(btn);
+            });
+        }
+
+        function startGame() {
+            gameStarted = true;
+            currentIndex = 0;
+            correctAnswers = 0;
+            answered = new Array(questions.length).fill(false);
+            timeLeft = 300;
+
+            btnStart.disabled = true;
+            btnCheck.disabled = false;
+            btnPass.disabled = false;
+            answerInput.disabled = false;
+            answerInput.focus();
+
+            document.querySelectorAll('.letter-btn').forEach(btn => {
+                btn.className = 'letter-btn';
+            });
+
+            showQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            while (answered[currentIndex] && answered.filter(a => !a).length > 0) {
+                currentIndex = (currentIndex + 1) % questions.length;
+            }
+
+            if (answered.filter(a => !a).length === 0) {
+                endGame();
+                return;
+            }
+
+            const question = questions[currentIndex];
+            clueDisplay.textContent = question.clue;
+            solutionDisplay.textContent = '';
+            answerInput.value = '';
+
+            document.querySelectorAll('.letter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.querySelector(`.letter-btn[data-index="${currentIndex}"]`).classList.add('active');
+        }
+
+        function checkAnswer() {
+            const userAnswer = answerInput.value.trim().toUpperCase().replace(/\s+/g, ' ');
+            const correctAnswer = questions[currentIndex].answer.toUpperCase();
+            const btn = document.querySelector(`.letter-btn[data-index="${currentIndex}"]`);
+
+            if (userAnswer === correctAnswer) {
+                btn.classList.remove('active');
+                btn.classList.add('correct');
+                correctAnswers++;
+                answered[currentIndex] = true;
+                scoreDisplay.textContent = `Aciertos: ${correctAnswers} / 27`;
+                nextQuestion();
+            } else {
+                btn.classList.remove('active');
+                btn.classList.add('incorrect');
+                answered[currentIndex] = true;
+                solutionDisplay.textContent = `Solución: ${questions[currentIndex].answer}`;
+                setTimeout(() => {
+                    nextQuestion();
+                }, 2000);
+            }
+        }
+
+        function passWord() {
+            currentIndex = (currentIndex + 1) % questions.length;
+            showQuestion();
+        }
+
+        function nextQuestion() {
+            currentIndex = (currentIndex + 1) % questions.length;
+            
+            if (answered.filter(a => !a).length === 0) {
+                endGame();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            gameStarted = false;
+            btnCheck.disabled = true;
+            btnPass.disabled = true;
+            answerInput.disabled = true;
+            
+            finalScore.textContent = `Has acertado ${correctAnswers} de 27 palabras`;
+            gameOver.style.display = 'flex';
+        }
+
+        btnStart.addEventListener('click', startGame);
+        btnCheck.addEventListener('click', checkAnswer);
+        btnPass.addEventListener('click', passWord);
+
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && gameStarted) {
+                checkAnswer();
+            }
+        });
+
+        createRosco();
+    </script>
+</body>
+</html>
